@@ -1,0 +1,27 @@
+# ClusterIP Service for API
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-svc
+  namespace: blackjack
+spec:
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  selector:
+    role: app
+---
+# ClusterIP Service for DB
+apiVersion: v1
+kind: Service
+metadata:
+  name: database-svc
+  namespace: blackjack
+spec:
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+  selector:
+    role: db

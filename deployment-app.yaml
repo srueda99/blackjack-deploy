@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blackjack-deploy
+  namespace: blackjack
+spec:
+  selector:
+    matchLabels:
+      role: app
+      app: blackjack
+  replicas: 3
+  template:
+    metadata:
+      labels:
+        role: app
+        app: blackjack
+    spec:
+      serviceAccountName: svca-blackjack
+      containers:
+        # Custom image
+        - name: blackjack-api
+          image: blackjack:v1.0
+          imagePullPolicy: IfNotPresent
+          # Env variables
+          envFrom:
+            - configMapRef:
+                name: application-config
+            - secretRef:
+                name: application-secret
+          # Exposed Port
+          ports:
+            - containerPort: 8000
+          # Resources limit
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          # Startup probe
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            failureThreshold: 10
+            periodSeconds: 3
+          # Readiness probe
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          # Liveness probe
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 20

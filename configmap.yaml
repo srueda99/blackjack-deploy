@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: blackjack
+data:
+  POSTGRES_DB: "blackjack"
+  PGDATA: "/var/lib/postgresql/data/pgdata"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: application-config
+  namespace: blackjack
+data:
+  DB_HOST: "database-svc"
+  DB_PORT: "5432"
+  DB_NAME: "blackjack"
+  LOG_LEVEL: "INFO"

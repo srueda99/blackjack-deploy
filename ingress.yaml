@@ -5,9 +5,9 @@ metadata:
   namespace: blackjack
 spec:
   # Using OrbStack Ingress Controller
-  ingressClassName: orbstack
+  ingressClassName: traefik
   rules:
-    - host: blackjack.orb.local
+    - host: blackjack.k8s.orb.local
       http:
         paths:
           - path: /

@@ -19,7 +19,7 @@ spec:
       containers:
         # Custom image
         - name: blackjack-api
-          image: blackjack:v1.0
+          image: blackjack:v1.1
           imagePullPolicy: IfNotPresent
           # Env variables
           envFrom:

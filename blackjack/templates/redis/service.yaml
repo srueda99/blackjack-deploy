@@ -1,9 +1,12 @@
 # ClusterIP Service for Redis
+{{- if .Values.redis.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
   name: redis-svc
-  namespace: blackjack
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "blackjack.labels" . | nindent 4 }}
 spec:
   ports:
     - protocol: TCP
@@ -11,3 +14,4 @@ spec:
       targetPort: 6379
   selector:
     role: cache
+{{- end }}

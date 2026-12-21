@@ -1,8 +1,9 @@
+{{- if .Values.redis.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: redis
-  namespace: blackjack
+  namespace: {{ .Release.Namespace }}
 spec:
   replicas: 1
   selector:
@@ -12,6 +13,7 @@ spec:
   template:
     metadata:
       labels:
+        {{- include "blackjack.labels" . | nindent 8 }}
         role: cache
         app: blackjack
     spec:
@@ -22,8 +24,8 @@ spec:
       containers:
         # Redis image
         - name: blackjack-redis
-          image: redis:7-alpine
-          imagePullPolicy: IfNotPresent
+          image: {{ .Values.redis.image }}
+          imagePullPolicy: {{ .Values.redis.pullPolicy }}
           args: ["--save", "", "--appendonly", "no"]
           securityContext:
             allowPrivilegeEscalation: false
@@ -66,3 +68,4 @@ spec:
       volumes:
         - name: redis-data
           emptyDir: {}
+{{- end }}

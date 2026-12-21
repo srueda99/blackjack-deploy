@@ -1,0 +1,61 @@
+# Service Account
+serviceAccount:
+  name: svca-blackjack
+  annotations: {}
+
+# ConfigMap
+config:
+  DB_HOST: database-svc
+  DB_PORT: "5432"
+  DB_NAME: blackjack
+  DB_SSLMODE: disable
+  REDIS_HOST: redis-svc
+  REDIS_PORT: "6379"
+  LOG_LEVEL: INFO
+
+# Local Secret
+secret:
+  DB_USER: postgres
+  DB_PASSWORD: ""
+
+# External Secret
+externalSecret:
+  enabled: false
+  storeName: aws-secrets-manager
+  secretId: ""
+  refreshInterval: 1h
+
+# Deployment
+replicaCount: 3
+image:
+  repository: blackjack
+  tag: v1.1
+  pullPolicy: IfNotPresent
+
+resources:
+  requests: { memory: 256Mi, cpu: 250m }
+  limits: { memory: 512Mi, cpu: 500m }
+
+# HPA
+autoscaling:
+  { enabled: true, minReplicas: 3, maxReplicas: 6, cpu: 70, memory: 80 }
+
+# Ingress
+ingress:
+  enabled: true
+  className: traefik
+  host: blackjack.k8s.orb.local
+  annotations: {}
+
+# Redis
+redis:
+  enabled: true
+  image: redis:7-alpine
+  pullPolicy: IfNotPresent
+
+# Local Database
+database:
+  enabled: true
+  image: postgres:18-alpine
+  pullPolicy: IfNotPresent
+  storage: { size: 250Mi, className: "" }

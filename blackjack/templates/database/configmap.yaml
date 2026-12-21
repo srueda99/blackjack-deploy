@@ -1,0 +1,12 @@
+{{- if .Values.database.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "blackjack.labels" . | nindent 4 }}
+data:
+  POSTGRES_DB: {{ .Values.config.DB_NAME | quote }}
+  PGDATA: "/var/lib/postgresql/data/pgdata"
+{{- end }}

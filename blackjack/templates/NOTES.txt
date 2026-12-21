@@ -1,0 +1,7 @@
+Blackjack Helm Chart
+
+- Deploy: helm upgrade --install blackjack ./kubernetes/blackjack
+- Undeploy: helm uninstall blackjack
+- Lint: helm lint ./kubernetes/blackjack
+- Template: helm template blackjack ./kubernetes/blackjack
+- Package: helm package ./kubernetes/blackjack

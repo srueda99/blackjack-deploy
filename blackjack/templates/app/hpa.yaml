@@ -1,8 +1,11 @@
+{{- if .Values.autoscaling.enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: blackjack-hpa
-  namespace: blackjack
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "blackjack.labels" . | nindent 4 }}
 spec:
   # Points to the Deployment
   scaleTargetRef:
@@ -10,19 +13,24 @@ spec:
     kind: Deployment
     name: blackjack-deploy
   # Scaling limits
-  minReplicas: 3
-  maxReplicas: 6
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   # Metrics for scaling decisions
   metrics:
+    {{- with .Values.autoscaling.cpu }}
     - type: Resource
       resource:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 70
+          averageUtilization: {{ . }}
+    {{- end }}
+    {{- with .Values.autoscaling.memory }}
     - type: Resource
       resource:
         name: memory
         target:
           type: Utilization
-          averageUtilization: 80
+          averageUtilization: {{ . }}
+    {{- end }}
+{{- end }}

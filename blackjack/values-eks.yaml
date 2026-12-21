@@ -1,0 +1,33 @@
+# Service Account
+serviceAccount:
+  name: svca-blackjack
+
+# ConfigMap
+config:
+  DB_HOST: <RDS_ENDPOINT>
+  DB_NAME: blackjackdb
+  DB_SSLMODE: require
+
+# External Secret
+externalSecret:
+  enabled: true
+  secretId: <SECRET_ARN>
+
+# Deployment
+image:
+  repository: <ECR_IMAGE>
+  tag: <ECR_TAG>
+
+# HPA
+autoscaling:
+  { enabled: true, minReplicas: 3, maxReplicas: 6, cpu: 70, memory: 80 }
+
+# Ingress
+ingress:
+  enabled: true
+  className: alb
+  host: ""
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health

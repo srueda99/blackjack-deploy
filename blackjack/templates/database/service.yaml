@@ -1,9 +1,12 @@
+{{- if .Values.database.enabled }}
 # ClusterIP Service for DB
 apiVersion: v1
 kind: Service
 metadata:
   name: database-svc
-  namespace: blackjack
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "blackjack.labels" . | nindent 4 }}
 spec:
   ports:
     - protocol: TCP
@@ -11,3 +14,4 @@ spec:
       targetPort: 5432
   selector:
     role: db
+{{- end }}

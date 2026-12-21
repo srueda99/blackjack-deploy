@@ -1,8 +1,9 @@
+{{- if .Values.database.enabled }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: database
-  namespace: blackjack
+  namespace: {{ .Release.Namespace }}
 spec:
   serviceName: database-svc
   replicas: 1
@@ -13,6 +14,7 @@ spec:
   template:
     metadata:
       labels:
+        {{- include "blackjack.labels" . | nindent 8 }}
         role: db
         app: blackjack
     spec:
@@ -20,8 +22,8 @@ spec:
       containers:
         # Postgres image
         - name: blackjack-db
-          image: postgres:18-alpine
-          imagePullPolicy: IfNotPresent
+          image: {{ .Values.database.image }}
+          imagePullPolicy: {{ .Values.database.pullPolicy }}
           # Env variables
           envFrom:
             - configMapRef:
@@ -62,8 +64,15 @@ spec:
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: blackjack-storage
-      # Volume
-      volumes:
-        - name: blackjack-storage
-          persistentVolumeClaim:
-            claimName: blackjack-storage-pvc
+  volumeClaimTemplates:
+    - metadata:
+        name: blackjack-storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.database.storage.className }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.database.storage.size }}
+{{- end }}

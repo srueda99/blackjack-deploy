@@ -2,25 +2,30 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: blackjack-deploy
-  namespace: blackjack
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     matchLabels:
       role: app
       app: blackjack
-  replicas: 3
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
   template:
     metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/app/configmap.yaml") . | sha256sum }}
       labels:
+        {{- include "blackjack.labels" . | nindent 8 }}
         role: app
         app: blackjack
     spec:
-      serviceAccountName: svca-blackjack
+      serviceAccountName: {{ .Values.serviceAccount.name }}
       containers:
         # Custom image
         - name: blackjack-api
-          image: blackjack:v1.1
-          imagePullPolicy: IfNotPresent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           # Env variables
           envFrom:
             - configMapRef:
@@ -32,12 +37,7 @@ spec:
             - containerPort: 8000
           # Resources limit
           resources:
-            requests:
-              memory: "256Mi"
-              cpu: "250m"
-            limits:
-              memory: "512Mi"
-              cpu: "500m"
+            {{- toYaml .Values.resources | nindent 12 }}
           # Startup probe
           startupProbe:
             httpGet:

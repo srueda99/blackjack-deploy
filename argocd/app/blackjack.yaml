@@ -1,0 +1,32 @@
+# Deploys the Blackjack application charts
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: blackjack
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    # Associated repo for CD
+    repoURL: https://github.com/srueda99/blackjack-deploy
+    targetRevision: dev
+    path: blackjack
+    # Deployments use Helm
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-eks.yaml
+  destination:
+    # Cluster to deploy to
+    server: https://kubernetes.default.svc
+    namespace: blackjack
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

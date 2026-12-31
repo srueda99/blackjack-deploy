@@ -1,0 +1,6 @@
+clusterName: blackjack-cluster
+region: us-east-2
+vpcId: <VPC_ID>
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller

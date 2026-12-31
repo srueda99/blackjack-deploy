@@ -5,7 +5,7 @@ serviceAccount:
 # ConfigMap
 config:
   DB_HOST: <RDS_ENDPOINT>
-  DB_NAME: blackjackdb
+  DB_NAME: <DB_NAME>
   DB_SSLMODE: require
 
 # External Secret
@@ -31,3 +31,7 @@ ingress:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/healthcheck-path: /health
+
+# Local Database
+database:
+  enabled: false
